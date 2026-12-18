@@ -59,7 +59,11 @@ test('Home shows multi-media badge and PostDetails switches photos and video', a
   await setupMocks(page);
   await page.goto('/');
   await expect(page.getByText('Pierwszy wpis z galerią')).toBeVisible();
-  await expect(page.getByText('2 zdj. • 1 wideo')).toBeVisible();
+  await expect(page.getByText(/2 zdj\. • 1 wideo/)).toBeVisible();
+  await page.locator('.post-item').first().getByRole('button', { name: 'Następne medium' }).click();
+  await expect(page.locator('.post-item img.post-item-image').first()).toHaveAttribute('src', 'https://cdn.test/photo2.png');
+  await page.locator('.post-item').first().getByRole('button', { name: 'Następne medium' }).click();
+  await expect(page.locator('.post-item video.post-item-image').first()).toHaveAttribute('src', 'https://cdn.test/clip.mp4');
   await expect(page.getByText('Stary wpis z 1 zdjęciem')).toBeVisible();
 
   await page.locator('.post-item').first().getByRole('link', { name: /Czytaj więcej/ }).click();

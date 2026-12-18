@@ -122,3 +122,22 @@
   }
 }
 
+
+.post-item-nav {
+  position: absolute;
+  top: 45%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(0, 0, 0, 0.58);
+  color: #fff;
+  font-size: 26px;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+}
+.post-item-nav:hover { background: rgba(0, 0, 0, 0.82); }
+.post-item-nav.prev { left: 12px; }
+.post-item-nav.next { right: 12px; }

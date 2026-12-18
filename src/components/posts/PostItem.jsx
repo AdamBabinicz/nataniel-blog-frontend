@@ -1,23 +1,33 @@
 import { Link } from 'react-router-dom';
+import { useState } from 'react';
 import { getPostMedia, isVideoItem } from '../../utils/postMedia';
 
 const PostItem = ({ post, username, userId }) => {
+  const [activeIndex, setActiveIndex] = useState(0);
   const profileLink = userId ? '/profile/' + userId : '/profile/' + post?.user?._id;
   const mediaList = getPostMedia(post);
-  const primary = mediaList.find((m) => !isVideoItem(m)) || mediaList[0];
+  const safeIndex = mediaList.length > 0 ? activeIndex % mediaList.length : 0;
+  const current = mediaList[safeIndex];
   const photoCount = mediaList.filter((m) => !isVideoItem(m)).length;
   const videoCount = mediaList.filter((m) => isVideoItem(m)).length;
 
   return (
     <div className={'post-item'}>
       <div className={'post-item-image-wrapper'}>
-        {primary && isVideoItem(primary) ? (
-          <video src={primary.url} controls playsInline preload={'metadata'} className={'post-item-image'} />
+        {current && isVideoItem(current) ? (
+          <video key={current.url} src={current.url} controls playsInline preload={'metadata'} className={'post-item-image'} />
         ) : (
-          <img src={primary?.url || ''} alt={post?.title || '...'} className={'post-item-image'} />
+          <img src={current?.url || ''} alt={post?.title || '...'} className={'post-item-image'} />
+        )}
+        {mediaList.length > 1 && (
+          <>
+            <button type={'button'} className={'post-item-nav prev'} onClick={() => setActiveIndex((i) => (i - 1 + mediaList.length) % mediaList.length)} aria-label={'Poprzednie medium'}>‹</button>
+            <button type={'button'} className={'post-item-nav next'} onClick={() => setActiveIndex((i) => (i + 1) % mediaList.length)} aria-label={'Następne medium'}>›</button>
+          </>
         )}
         {(mediaList.length > 1 || videoCount > 0) && (
           <span className={'post-item-media-badge'}>
+            {mediaList.length > 1 ? (safeIndex + 1) + '/' + mediaList.length + ' · ' : ''}
             {photoCount > 0 ? photoCount + ' zdj.' : ''}
             {photoCount > 0 && videoCount > 0 ? ' • ' : ''}
             {videoCount > 0 ? videoCount + ' wideo' : ''}
